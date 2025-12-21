@@ -1,5 +1,6 @@
 package com.erpcontabil.api.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore; // <--- IMPORTANTE: Importação adicionada
 import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -44,7 +45,8 @@ public class Lancamento {
     @CreationTimestamp
     private LocalDateTime criadoEm;
 
-    // Relacionamento Importante: Ao salvar o Lançamento, salva os itens junto (Cascade)
+    // Isso evita que ele entre nos itens, volte pro lançamento, entre nos itens de novo... (Loop Infinito)
+    @JsonIgnore 
     @OneToMany(mappedBy = "lancamento", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LancamentoItem> itens = new ArrayList<>();
 }

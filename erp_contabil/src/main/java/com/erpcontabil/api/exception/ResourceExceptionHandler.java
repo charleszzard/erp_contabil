@@ -1,5 +1,6 @@
 package com.erpcontabil.api.exception;
 
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -61,5 +62,18 @@ public class ResourceExceptionHandler {
                 .build();
         // Em produção, é bom logar o 'e.printStackTrace()' aqui para você ver, mas não devolver pro usuário
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(err);
+    }
+
+    // 4. Tratamento para quando não encontra registro no banco (ID inexistente)
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity<StandardError> entityNotFound(EntityNotFoundException e, HttpServletRequest request) {
+        StandardError err = StandardError.builder()
+                .timestamp(Instant.now())
+                .status(HttpStatus.NOT_FOUND.value()) // Retorna 404
+                .error("Recurso não encontrado")
+                .message("O registro solicitado não existe.") // Ou e.getMessage() se quiser msg técnica
+                .path(request.getRequestURI())
+                .build();
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(err);
     }
 }
